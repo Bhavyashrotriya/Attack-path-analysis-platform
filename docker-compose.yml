@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: threatpath-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=ThreatPath
+      - SECRET_KEY=threatpath_super_secret_key_demo_2026
+      - DATABASE_URL=sqlite:///./threatpath.db
+    volumes:
+      - ./backend/threatpath.db:/app/threatpath.db
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: threatpath-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
+
+networks:
+  default:
+    name: threatpath-network
