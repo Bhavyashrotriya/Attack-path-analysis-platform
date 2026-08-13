@@ -17,20 +17,38 @@ def seed_database(db: Session):
     users = [
         User(
             username="admin",
-            email="admin@threatpath.io",
-            hashed_password=hash_password("Admin@123"),
+            email="admin@threatpath.local",
+            hashed_password=hash_password("password123"),
             role="Admin"
         ),
         User(
-            username="analyst",
+            username="admin_user",
+            email="admin@threatpath.io",
+            hashed_password=hash_password("DemoPassword123!"),
+            role="Admin"
+        ),
+        User(
+            username="sec_analyst",
             email="analyst@threatpath.io",
-            hashed_password=hash_password("Analyst@123"),
+            hashed_password=hash_password("password123"),
             role="Security Analyst"
         ),
         User(
-            username="viewer",
+            username="analyst",
+            email="analyst@threatpath.local",
+            hashed_password=hash_password("password123"),
+            role="Security Analyst"
+        ),
+        User(
+            username="viewer_user",
             email="viewer@threatpath.io",
-            hashed_password=hash_password("Viewer@123"),
+            hashed_password=hash_password("password123"),
+            role="Viewer"
+        ),
+        User(
+            username="viewer",
+            email="viewer@threatpath.local",
+            hashed_password=hash_password("password123"),
             role="Viewer"
         )
     ]

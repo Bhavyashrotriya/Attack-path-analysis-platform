@@ -24,7 +24,7 @@ const api = axios.create({
   },
 });
 
-// Interceptor to attach JWT token
+// Interceptor to attach JWT token to all outgoing requests
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('threatpath_token');
   if (token) {
@@ -33,11 +33,25 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Response interceptor to catch 401 Unauthorized (expired/invalid JWT)
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      console.warn('[ThreatPath Auth] 401 Unauthorized received. Clearing token and redirecting to login.');
+      localStorage.removeItem('threatpath_token');
+      localStorage.removeItem('threatpath_user');
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const authService = {
   login: async (username: string, role: UserRole = 'Security Analyst') => {
+    const password = username === 'admin_user' ? 'DemoPassword123!' : 'password123';
     const response = await api.post<{ access_token: string; token_type: string; user: User }>('/auth/login', {
       username,
-      password: 'password123',
+      password,
       role,
     });
     if (response.data.access_token) {
@@ -48,8 +62,9 @@ export const authService = {
   },
 
   getCurrentUser: (): User | null => {
+    const token = localStorage.getItem('threatpath_token');
     const userStr = localStorage.getItem('threatpath_user');
-    if (userStr) {
+    if (token && userStr) {
       try {
         return JSON.parse(userStr);
       } catch {

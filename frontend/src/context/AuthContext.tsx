@@ -12,40 +12,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => authService.getCurrentUser() || {
-    id: 1,
-    username: 'sec_analyst',
-    email: 'analyst@threatpath.io',
-    role: 'Security Analyst'
-  });
+  const [user, setUser] = useState<User | null>(() => authService.getCurrentUser());
 
   useEffect(() => {
-    if (!localStorage.getItem('threatpath_token')) {
-      const demoUser: User = {
-        id: 1,
-        username: 'sec_analyst',
-        email: 'analyst@threatpath.io',
-        role: 'Security Analyst'
-      };
-      localStorage.setItem('threatpath_user', JSON.stringify(demoUser));
-    }
+    const currentUser = authService.getCurrentUser();
+    setUser(currentUser);
   }, []);
 
   const login = async (username: string, role: UserRole = 'Security Analyst') => {
-    try {
-      const data = await authService.login(username, role);
-      setUser(data.user);
-    } catch {
-      const mockUser: User = {
-        id: 1,
-        username: username || 'sec_analyst',
-        email: `${username || 'analyst'}@threatpath.io`,
-        role: role
-      };
-      localStorage.setItem('threatpath_token', 'mock_jwt_token_demo_12345');
-      localStorage.setItem('threatpath_user', JSON.stringify(mockUser));
-      setUser(mockUser);
-    }
+    const data = await authService.login(username, role);
+    setUser(data.user);
   };
 
   const logout = () => {
@@ -54,7 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user && !!localStorage.getItem('threatpath_token'), login, logout }}>
       {children}
     </AuthContext.Provider>
   );
