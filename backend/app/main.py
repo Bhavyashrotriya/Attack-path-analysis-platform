@@ -27,18 +27,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include Routers
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(assets.router, prefix=settings.API_V1_STR)
-app.include_router(vulnerabilities.router, prefix=settings.API_V1_STR)
-app.include_router(relationships.router, prefix=settings.API_V1_STR)
-app.include_router(attack_paths.router, prefix=settings.API_V1_STR)
-app.include_router(risk.router, prefix=settings.API_V1_STR)
-app.include_router(simulation.router, prefix=settings.API_V1_STR)
-app.include_router(mitre.router, prefix=settings.API_V1_STR)
-app.include_router(dashboard.router, prefix=settings.API_V1_STR)
-app.include_router(audit_logs.router, prefix=settings.API_V1_STR)
-app.include_router(reports.router, prefix=settings.API_V1_STR)
+# Include Routers under primary prefix (/api/v1) and fallback prefix (/api)
+for prefix in [settings.API_V1_STR, "/api"]:
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(assets.router, prefix=prefix)
+    app.include_router(vulnerabilities.router, prefix=prefix)
+    app.include_router(relationships.router, prefix=prefix)
+    app.include_router(attack_paths.router, prefix=prefix)
+    app.include_router(risk.router, prefix=prefix)
+    app.include_router(simulation.router, prefix=prefix)
+    app.include_router(mitre.router, prefix=prefix)
+    app.include_router(dashboard.router, prefix=prefix)
+    app.include_router(audit_logs.router, prefix=prefix)
+    app.include_router(reports.router, prefix=prefix)
 
 @app.on_event("startup")
 def startup_event():

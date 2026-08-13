@@ -10,7 +10,8 @@ from app.auth.security import get_current_user
 
 router = APIRouter(prefix="/risk", tags=["Risk Engine"])
 
-@router.get("/prioritization", response_model=List[RiskPrioritizationItem])
+@router.get("/prioritization")
+@router.get("/prioritize")
 def get_risk_prioritization(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """
     Ranks vulnerabilities by business risk reduction impact rather than plain CVSS score.

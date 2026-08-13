@@ -10,6 +10,8 @@ from app.auth.security import get_current_user
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
+@router.get("", response_model=DashboardMetricsResponse)
+@router.get("/stats", response_model=DashboardMetricsResponse)
 @router.get("/metrics", response_model=DashboardMetricsResponse)
 def get_dashboard_metrics(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     total_assets = db.query(Asset).count()

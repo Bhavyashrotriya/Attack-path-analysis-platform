@@ -8,6 +8,7 @@ from app.auth.security import get_current_user
 
 router = APIRouter(prefix="/mitre", tags=["MITRE ATT&CK"])
 
+@router.get("")
 @router.get("/techniques", response_model=List[MitreTechniqueResponse])
 def list_mitre_techniques(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db.query(MitreTechnique).all()
